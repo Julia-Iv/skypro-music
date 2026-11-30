@@ -211,10 +211,9 @@
 }
 .volume__content {
   display: flex;
-  flex-direction: row; 
- align-items: center;
- justify-content: flex-end;
- 
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .volume__image {
@@ -282,4 +281,20 @@
   fill: #696969;
   stroke: #ffffff;
   cursor: pointer;
+}
+.player__btnRepeatActive svg {
+  fill: transparent;
+  stroke: #ffffff;
+  cursor: pointer;
+}
+
+.bar__timeBlock {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 20px 8px 0;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 18px;
+  color: #696969;
+  min-height: 26px;
 }

@@ -1,13 +1,19 @@
 'use client';
-import { useRef, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from './bar.module.css';
 import classNames from 'classnames';
 import { useAppDispatch, useAppSelector } from '@/store/store';
 import { setIsPlay } from '@/store/features/trackSlice';
+import { getTimePanel } from '@/utils/helper';
 
 export default function Bar() {
   const dispatch = useAppDispatch();
+
+  const [isLoop, setIsLoop] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState<number | undefined>(undefined);
+
   const { currentTrack, isPlay } = useAppSelector((state) => state.tracks);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -33,17 +39,33 @@ export default function Bar() {
     }
   };
 
+  const onToggleLoop = () => {
+    setIsLoop((prev) => !prev);
+  };
+  const onTimeUpdate = () => {
+    if (audioRef.current) {
+      setCurrentTime(audioRef.current.currentTime);
+      setDuration(audioRef.current.duration);
+    }
+  };
+
   return (
     <div className={styles.bar}>
       <audio
         ref={audioRef}
         src={currentTrack.track_file}
+        loop={isLoop}
+        onTimeUpdate={onTimeUpdate}
+        onLoadedMetadata={onTimeUpdate}
         autoPlay
         onPlay={() => dispatch(setIsPlay(true))}
         onPause={() => dispatch(setIsPlay(false))}
         onEnded={() => dispatch(setIsPlay(false))}
       />
       <div className={styles.bar__content}>
+        <div className={styles.bar__timeBlock}>
+          {getTimePanel(currentTime, duration)}
+        </div>
         <div className={styles.bar__playerProgress}></div>
         <div className={styles.bar__playerBlock}>
           <div className={styles.bar__player}>
@@ -70,7 +92,12 @@ export default function Bar() {
                 </svg>
               </div>
               <div
-                className={classNames(styles.player__btnRepeat, styles.btnIcon)}
+                onClick={onToggleLoop}
+                className={classNames(
+                  styles.player__btnRepeat,
+                  styles.btnIcon,
+                  { [styles.player__btnRepeatActive]: isLoop },
+                )}
               >
                 <svg className={styles.player__btnRepeatSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-repeat"></use>
