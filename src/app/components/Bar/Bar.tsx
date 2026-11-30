@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useEffect, useState } from 'react';
+import { ChangeEvent, useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from './bar.module.css';
 import classNames from 'classnames';
@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '@/store/store';
 import { setIsPlay } from '@/store/features/trackSlice';
 import { getTimePanel } from '@/utils/helper';
 import { Track } from '@/app/sharedTypes/sharedTypes';
+import ProgressBar from '../ProgressBar/ProgressBar';
 
 export default function Bar() {
   const { currentTrack } = useAppSelector((state) => state.tracks);
@@ -20,6 +21,8 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
   const { isPlay } = useAppSelector((state) => state.tracks);
 
   const [isLoop, setIsLoop] = useState(false);
+  const [volume, setVolume] = useState(0.5);
+  const [isLoadedTrack, setIsLoadedTrack] = useState(false);
 
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState<number | undefined>(undefined);
@@ -59,11 +62,20 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
   };
   const onLoadedMetaData = () => {
     if (audioRef.current) {
+      audioRef.current.volume = volume;
       setDuration(audioRef.current.duration);
+      setIsLoadedTrack(true);
       audioRef.current
         .play()
         .then(() => dispatch(setIsPlay(true)))
         .catch(() => dispatch(setIsPlay(false)));
+    }
+  };
+  const onChangeProgress = (e: ChangeEvent<HTMLInputElement>) => {
+    if (audioRef.current) {
+      const inputTime = Number(e.target.value);
+      audioRef.current.currentTime = inputTime;
+      setCurrentTime(inputTime);
     }
   };
   return (
@@ -79,11 +91,18 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
         onPause={() => dispatch(setIsPlay(false))}
         onEnded={() => dispatch(setIsPlay(false))}
       />
+
       <div className={styles.bar__content}>
         <div className={styles.bar__timeBlock}>
           {getTimePanel(currentTime, duration)}
         </div>
-        <div className={styles.bar__playerProgress}></div>
+        <ProgressBar
+          max={duration || 0}
+          step={0.1}
+          readOnly={!isLoadedTrack}
+          value={currentTime}
+          onChange={onChangeProgress}
+        />
         <div className={styles.bar__playerBlock}>
           <div className={styles.bar__player}>
             <div className={styles.player__controls}>
@@ -187,6 +206,15 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
                   )}
                   type="range"
                   name="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={volume}
+                  onChange={(e) => {
+                    const newVolume = Number(e.target.value);
+                    setVolume(newVolume);
+                    if (audioRef.current) audioRef.current.volume = newVolume;
+                  }}
                 />
               </div>
             </div>
