@@ -6,15 +6,24 @@ import classNames from 'classnames';
 import { useAppDispatch, useAppSelector } from '@/store/store';
 import { setIsPlay } from '@/store/features/trackSlice';
 import { getTimePanel } from '@/utils/helper';
+import { Track } from '@/app/sharedTypes/sharedTypes';
 
 export default function Bar() {
+  const { currentTrack } = useAppSelector((state) => state.tracks);
+
+  if (!currentTrack) return null;
+
+  return <BarPlayer key={currentTrack._id} currentTrack={currentTrack} />;
+}
+function BarPlayer({ currentTrack }: { currentTrack: Track }) {
   const dispatch = useAppDispatch();
+  const { isPlay } = useAppSelector((state) => state.tracks);
 
   const [isLoop, setIsLoop] = useState(false);
+
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState<number | undefined>(undefined);
 
-  const { currentTrack, isPlay } = useAppSelector((state) => state.tracks);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -48,7 +57,15 @@ export default function Bar() {
       setDuration(audioRef.current.duration);
     }
   };
-
+  const onLoadedMetaData = () => {
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
+      audioRef.current
+        .play()
+        .then(() => dispatch(setIsPlay(true)))
+        .catch(() => dispatch(setIsPlay(false)));
+    }
+  };
   return (
     <div className={styles.bar}>
       <audio
@@ -56,7 +73,7 @@ export default function Bar() {
         src={currentTrack.track_file}
         loop={isLoop}
         onTimeUpdate={onTimeUpdate}
-        onLoadedMetadata={onTimeUpdate}
+        onLoadedMetadata={onLoadedMetaData}
         autoPlay
         onPlay={() => dispatch(setIsPlay(true))}
         onPause={() => dispatch(setIsPlay(false))}
