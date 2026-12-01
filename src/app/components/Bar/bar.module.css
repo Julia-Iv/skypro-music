@@ -60,6 +60,7 @@
 .player__btnPrevSvg {
   width: 15px;
   height: 14px;
+  fill: #d9d9d9;
 }
 
 .player__btnPlay {
@@ -74,14 +75,12 @@
 
 .player__btnNext {
   margin-right: 28px;
-  fill: #a53939;
 }
 
 .player__btnNextSvg {
   width: 15px;
   height: 14px;
-  fill: inherit;
-  stroke: #d9d9d9;
+  fill: #d9d9d9;
 }
 
 .player__btnPrev:hover svg,
@@ -184,7 +183,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin-left: 26%;
+  margin-left: 60%;
 }
 
 .trackPlay__like,
@@ -297,4 +296,10 @@
   line-height: 18px;
   color: #696969;
   min-height: 26px;
+}
+.player__btnRepeatActive svg,
+.player__btnShuffleActive svg {
+  fill: transparent;
+  stroke: #ffffff;
+  cursor: pointer;
 }

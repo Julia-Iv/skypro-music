@@ -4,7 +4,12 @@ import Link from 'next/link';
 import styles from './bar.module.css';
 import classNames from 'classnames';
 import { useAppDispatch, useAppSelector } from '@/store/store';
-import { setIsPlay } from '@/store/features/trackSlice';
+import {
+  setIsPlay,
+  setNextTrack,
+  setPrevTrack,
+  toggleShuffle,
+} from '@/store/features/trackSlice';
 import { getTimePanel } from '@/utils/helper';
 import { Track } from '@/app/sharedTypes/sharedTypes';
 import ProgressBar from '../ProgressBar/ProgressBar';
@@ -14,11 +19,11 @@ export default function Bar() {
 
   if (!currentTrack) return null;
 
-  return <BarPlayer key={currentTrack._id} currentTrack={currentTrack} />;
+  return <BarPlayer currentTrack={currentTrack} />;
 }
 function BarPlayer({ currentTrack }: { currentTrack: Track }) {
   const dispatch = useAppDispatch();
-  const { isPlay } = useAppSelector((state) => state.tracks);
+  const { isPlay, isShuffle } = useAppSelector((state) => state.tracks);
 
   const [isLoop, setIsLoop] = useState(false);
   const [volume, setVolume] = useState(0.5);
@@ -30,24 +35,26 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (currentTrack && audioRef.current) {
-      audioRef.current.play().catch(() => {
-        dispatch(setIsPlay(false));
-      });
-    }
-  }, [currentTrack, dispatch]);
+    const audio = audioRef.current;
+    if (!audio) return;
 
-  if (!currentTrack) return null;
+    audio.play().catch(() => {
+      dispatch(setIsPlay(false));
+    });
+  }, [currentTrack._id, dispatch]);
+  const onLoadStart = () => {
+    setIsLoadedTrack(false);
+    setCurrentTime(0);
+  };
+
   const togglePlay = () => {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (isPlay) {
       audio.pause();
-      dispatch(setIsPlay(false));
     } else {
-      audio.play();
-      dispatch(setIsPlay(true));
+      audio.play().catch(() => dispatch(setIsPlay(false)));
     }
   };
 
@@ -55,28 +62,41 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
     setIsLoop((prev) => !prev);
   };
   const onTimeUpdate = () => {
-    if (audioRef.current) {
-      setCurrentTime(audioRef.current.currentTime);
-      setDuration(audioRef.current.duration);
+    const audio = audioRef.current;
+    if (audio) {
+      setCurrentTime(audio.currentTime);
+      if (!Number.isNaN(audio.duration)) {
+        setDuration(audio.duration);
+      }
     }
   };
   const onLoadedMetaData = () => {
-    if (audioRef.current) {
-      audioRef.current.volume = volume;
-      setDuration(audioRef.current.duration);
+    const audio = audioRef.current;
+    if (audio) {
+      audio.volume = volume;
+      if (!Number.isNaN(audio.duration)) {
+        setDuration(audio.duration);
+      }
       setIsLoadedTrack(true);
-      audioRef.current
-        .play()
-        .then(() => dispatch(setIsPlay(true)))
-        .catch(() => dispatch(setIsPlay(false)));
     }
   };
   const onChangeProgress = (e: ChangeEvent<HTMLInputElement>) => {
-    if (audioRef.current) {
+    const audio = audioRef.current;
+    if (audio) {
       const inputTime = Number(e.target.value);
-      audioRef.current.currentTime = inputTime;
+      audio.currentTime = inputTime;
       setCurrentTime(inputTime);
     }
+  };
+  const onPrevTrack = () => {
+    dispatch(setPrevTrack());
+  };
+
+  const onNextTrack = () => {
+    dispatch(setNextTrack());
+  };
+  const onToggleShuffle = () => {
+    dispatch(toggleShuffle());
   };
   return (
     <div className={styles.bar}>
@@ -84,12 +104,12 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
         ref={audioRef}
         src={currentTrack.track_file}
         loop={isLoop}
+        onLoadStart={onLoadStart}
         onTimeUpdate={onTimeUpdate}
         onLoadedMetadata={onLoadedMetaData}
-        autoPlay
         onPlay={() => dispatch(setIsPlay(true))}
         onPause={() => dispatch(setIsPlay(false))}
-        onEnded={() => dispatch(setIsPlay(false))}
+        onEnded={onNextTrack}
       />
 
       <div className={styles.bar__content}>
@@ -106,7 +126,10 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
         <div className={styles.bar__playerBlock}>
           <div className={styles.bar__player}>
             <div className={styles.player__controls}>
-              <div className={classNames(styles.player__btnPrev, styles.btn)}>
+              <div
+                onClick={onPrevTrack}
+                className={classNames(styles.player__btnPrev, styles.btn)}
+              >
                 <svg className={styles.player__btnPrevSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-prev"></use>
                 </svg>
@@ -121,7 +144,10 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
                   ></use>
                 </svg>
               </div>
-              <div className={classNames(styles.player__btnNext, styles.btn)}>
+              <div
+                onClick={onNextTrack}
+                className={classNames(styles.player__btnNext, styles.btn)}
+              >
                 {' '}
                 <svg className={styles.player__btnNextSvg}>
                   <use xlinkHref="/img/icon/sprite.svg#icon-next"></use>
@@ -140,9 +166,11 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
                 </svg>
               </div>
               <div
+                onClick={onToggleShuffle}
                 className={classNames(
                   styles.player__btnShuffle,
                   styles.btnIcon,
+                  { [styles.player__btnShuffleActive]: isShuffle },
                 )}
               >
                 <svg className={styles.player__btnShuffleSvg}>
