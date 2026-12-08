@@ -1,7 +1,18 @@
+module.exports = {
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: '/music/main',
+        permanent: true,
+      },
+    ];
+  },
+};
+/*
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },
@@ -10,3 +21,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+*/
