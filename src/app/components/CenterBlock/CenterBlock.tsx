@@ -6,16 +6,20 @@ import classNames from 'classnames';
 import Search from '../Search/Search';
 import Filter from '../Filter/Filter';
 import Track from '../Track/Track';
-import { data } from '@/data';
+import { Track as TrackType } from '@/app/sharedTypes/sharedTypes';
 
 interface CenterBlockProps {
   title?: string;
-  tracks?: typeof data;
+  tracks?: TrackType[];
+  error?: string;
+  isLoading?: boolean;
 }
 
 export default function CenterBlock({
   title = 'Треки',
-  tracks = data,
+  tracks = [],
+  error,
+  isLoading = false,
 }: CenterBlockProps) {
   const [selectedAuthors, setSelectedAuthors] = useState<string[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
@@ -97,9 +101,17 @@ export default function CenterBlock({
           </div>
         </div>
         <div className={styles.content__playlist}>
-          {filteredTracks.map((track) => (
-            <Track key={track._id} track={track} playlist={tracks} />
-          ))}
+          {error ? (
+            <div style={{ color: '#ff6b6b', padding: '20px 0' }}>{error}</div>
+          ) : isLoading ? (
+            <div style={{ color: '#fff', padding: '20px 0' }}>
+              Загрузка треков...
+            </div>
+          ) : (
+            filteredTracks.map((track) => (
+              <Track key={track._id} track={track} playlist={tracks} />
+            ))
+          )}
         </div>
       </div>
     </div>
