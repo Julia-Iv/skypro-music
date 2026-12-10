@@ -13,7 +13,6 @@ export default function Home() {
     getTracks()
       .then((res) => {
         setTracks(res);
-        console.log(res);
       })
       .catch((error) => {
         if (error instanceof AxiosError) {
