@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 export default function Home() {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     getTracks()
@@ -26,7 +27,10 @@ export default function Home() {
             setError('Неизвестная ошиибка');
           }
         }
+      })
+      .finally(() => {
+        setIsLoading(false);
       });
   }, []);
-  return <CenterBlock tracks={tracks} error={error} />;
+  return <CenterBlock tracks={tracks} error={error} isLoading={isLoading} />;
 }

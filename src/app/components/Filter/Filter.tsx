@@ -29,12 +29,9 @@ export default function Filter({
   const [activeFilter, setActiveFilter] = useState<FilterType>(null);
   const filterRef = useRef<HTMLDivElement>(null);
 
-  const defaultGenres = ['Рок', 'Хип-хоп', 'Поп-музыка', 'Техно', 'Инди'];
-
   const uniqueAuthors = getUniqueValueByKey(tracks, 'author');
-  const uniqueGenres = Array.from(
-    new Set([...defaultGenres, ...getUniqueValueByKey(tracks, 'genre')]),
-  );
+  const uniqueGenres = getUniqueValueByKey(tracks, 'genre');
+
   const sortOptions = ['По умолчанию', 'Сначала новые', 'Сначала старые'];
   const handleFilterClick = (filter: FilterType) => {
     setActiveFilter((prev) => (prev === filter ? null : filter));

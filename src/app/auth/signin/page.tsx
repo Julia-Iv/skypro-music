@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChangeEvent, MouseEvent, useState } from 'react';
-import { authUser } from '@/app/services/auth/authApi';
+import { authUser, getToken } from '@/app/services/auth/authApi';
 import { AxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
 
@@ -33,6 +33,11 @@ export default function Signin() {
     authUser({ email, password })
       .then((res) => {
         localStorage.setItem('user', JSON.stringify(res));
+        return getToken({ email, password });
+      })
+      .then((tokens) => {
+        localStorage.setItem('access', tokens.access);
+        localStorage.setItem('refresh', tokens.refresh);
         router.push('/music/main');
       })
       .catch((error) => {

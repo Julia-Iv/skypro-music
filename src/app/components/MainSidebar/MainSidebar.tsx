@@ -1,11 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './mainsidebar.module.css';
 
 export default function MainSidebar() {
   const [username, setUsername] = useState<string>('');
+  const router = useRouter();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -28,11 +30,23 @@ export default function MainSidebar() {
     return () => clearTimeout(timer);
   }, []);
 
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('access');
+    localStorage.removeItem('refresh');
+    router.push('/auth/signin');
+  };
+
   return (
     <div className={styles.main__sidebar}>
       <div className={styles.sidebar__personal}>
         <p className={styles.sidebar__personalName}>{username}</p>
-        <div className={styles.sidebar__icon}>
+        <div
+          className={styles.sidebar__icon}
+          onClick={handleLogout}
+          role="button"
+          tabIndex={0}
+        >
           <svg>
             <use xlinkHref="/img/icon/sprite.svg#logout"></use>
           </svg>
