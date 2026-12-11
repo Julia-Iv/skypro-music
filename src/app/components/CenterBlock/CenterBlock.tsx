@@ -6,9 +6,21 @@ import classNames from 'classnames';
 import Search from '../Search/Search';
 import Filter from '../Filter/Filter';
 import Track from '../Track/Track';
-import { data } from '@/data';
+import { Track as TrackType } from '@/app/sharedTypes/sharedTypes';
 
-export default function CenterBlock() {
+interface CenterBlockProps {
+  title?: string;
+  tracks?: TrackType[];
+  error?: string;
+  isLoading?: boolean;
+}
+
+export default function CenterBlock({
+  title = 'Треки',
+  tracks = [],
+  error,
+  isLoading = false,
+}: CenterBlockProps) {
   const [selectedAuthors, setSelectedAuthors] = useState<string[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [sortOrder, setSortOrder] = useState<string>('По умолчанию');
@@ -29,7 +41,7 @@ export default function CenterBlock() {
     );
   };
   const filteredTracks = useMemo(() => {
-    let result = [...data];
+    let result = [...tracks];
 
     if (selectedAuthors.length > 0) {
       result = result.filter((track) => selectedAuthors.includes(track.author));
@@ -56,14 +68,14 @@ export default function CenterBlock() {
     }
 
     return result;
-  }, [selectedAuthors, selectedGenres, sortOrder]);
+  }, [tracks, selectedAuthors, selectedGenres, sortOrder]);
 
   return (
     <div className={styles.centerblock}>
       <Search />
-      <h2 className={styles.centerblock__h2}>Треки</h2>
+      <h2 className={styles.centerblock__h2}>{title}</h2>
       <Filter
-        tracks={data}
+        tracks={tracks}
         selectedAuthors={selectedAuthors}
         onSelectAuthor={handleSelectAuthor}
         selectedGenres={selectedGenres}
@@ -89,9 +101,17 @@ export default function CenterBlock() {
           </div>
         </div>
         <div className={styles.content__playlist}>
-          {filteredTracks.map((track) => (
-            <Track key={track._id} track={track} playlist={data} />
-          ))}
+          {error ? (
+            <div style={{ color: '#ff6b6b', padding: '20px 0' }}>{error}</div>
+          ) : isLoading ? (
+            <div style={{ color: '#fff', padding: '20px 0' }}>
+              Загрузка треков...
+            </div>
+          ) : (
+            filteredTracks.map((track) => (
+              <Track key={track._id} track={track} playlist={tracks} />
+            ))
+          )}
         </div>
       </div>
     </div>
