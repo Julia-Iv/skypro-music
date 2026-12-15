@@ -9,6 +9,7 @@ import {
   setCurrentPlaylist,
   setCurrentTrack,
 } from '@/store/features/trackSlice';
+import { useLikeTrack } from '@/hooks/useLikeTrack';
 
 interface TrackProps {
   track: TrackType;
@@ -18,6 +19,9 @@ interface TrackProps {
 export default function Track({ track, playlist }: TrackProps) {
   const dispatch = useAppDispatch();
   const { currentTrack, isPlay } = useAppSelector((state) => state.tracks);
+  const { isLiked, isLoading, errorMsg, isAnimating, handleLike } =
+    useLikeTrack(track);
+
   const isCurrentTrack = currentTrack?._id === track._id;
 
   const onClickTrack = () => {
@@ -70,9 +74,25 @@ export default function Track({ track, playlist }: TrackProps) {
           </Link>
         </div>
         <div className={styles.track__time}>
-          <svg className={styles.track__timeSvg}>
-            <use xlinkHref="/img/icon/sprite.svg#icon-like"></use>
-          </svg>
+          <button
+            type="button"
+            onClick={handleLike}
+            disabled={isLoading}
+            className={classNames(styles.track__likeBtn, {
+              [styles.track__likeBtnActive]: isLiked,
+              [styles.track__likeBtnAnimate]: isAnimating,
+            })}
+            aria-label={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
+          >
+            <svg className={styles.track__timeSvg}>
+              <use xlinkHref="/img/icon/sprite.svg#icon-like"></use>
+            </svg>
+          </button>
+
+          {errorMsg && (
+            <span className={styles.track__likeError}>{errorMsg}</span>
+          )}
+
           <span className={styles.track__timeText}>
             {formatTime(track.duration_in_seconds)}
           </span>

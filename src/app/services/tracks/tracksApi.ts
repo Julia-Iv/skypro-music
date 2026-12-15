@@ -20,3 +20,33 @@ export const getSelectionById = (id: string): Promise<SelectionData> => {
     return res.data.data;
   });
 };
+export const getFavoriteTracks = (accessToken: string): Promise<Track[]> => {
+  return axios
+    .get(`${BASE_URL}/catalog/track/favorite/all/`, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    })
+    .then((res) => res.data.data);
+};
+// Поставить лайк треку
+export const addLike = (trackId: number, accessToken: string) => {
+  return axios.post(
+    `${BASE_URL}/catalog/track/${trackId}/favorite/`,
+    {}, // Пустое тело для POST-запроса в axios
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+  );
+};
+
+// Убрать лайк с трека
+export const removeLike = (trackId: number, accessToken: string) => {
+  return axios.delete(`${BASE_URL}/catalog/track/${trackId}/favorite/`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+};

@@ -120,6 +120,7 @@
 .player__trackPlay {
   display: flex;
   flex-direction: row;
+  align-items: center;
 }
 
 .trackPlay__contain {
@@ -180,13 +181,28 @@
 }
 
 .trackPlay__likeDis {
+  position: relative;
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin-left: 60%;
+  margin-left: 26px;
 }
 
-.trackPlay__like,
+.trackPlay__like {
+  background: transparent;
+  border: none;
+  padding: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.trackPlay__like:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .trackPlay__dislike {
   padding: 5px;
 }
@@ -196,10 +212,26 @@
   height: 12px;
   fill: transparent;
   stroke: #696969;
+  transition:
+    fill 0.25s ease,
+    stroke 0.25s ease;
 }
 
+.trackPlay__like:hover .trackPlay__likesCount {
+  color: #acacac;
+}
 .trackPlay__dislike {
   margin-left: 28.5px;
+}
+trackPlay__likeActive .trackPlay__likeSvg,
+.trackPlay__likeActive:hover .trackPlay__likeSvg {
+  fill: #b672ff;
+  stroke: #b672ff;
+}
+
+.trackPlay__likeActive .trackPlay__likesCount,
+.trackPlay__likeActive:hover .trackPlay__likesCount {
+  color: #b672ff;
 }
 
 .trackPlay__dislikeSvg {

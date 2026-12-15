@@ -109,9 +109,16 @@
 .track__timeSvg {
   width: 14px;
   height: 12px;
-  margin-right: 17px;
+  margin-right: 0;
   fill: transparent;
   stroke: #696969;
+  transition:
+    fill 0.25s ease,
+    stroke 0.25s ease;
+}
+
+.track__likeBtn:hover .track__timeSvg {
+  stroke: #acacac;
 }
 
 .track__timeText {
@@ -124,10 +131,75 @@
 }
 
 .track__time {
+  position: relative;
   width: 60px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 14px;
+}
+.track__likeBtn {
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.track__likeBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.track__likeBtnActive .track__timeSvg,
+.track__likeBtnActive:hover .track__timeSvg {
+  fill: #b672ff;
+  stroke: #b672ff;
+}
+
+.track__likeBtnAnimate {
+  animation: likePop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes likePop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* Всплывающая ошибка поверх строки (ничего не сдвигает) */
+.track__likeError {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  background-color: #d9534f;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 20;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.track__timeText {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: right;
+  color: #696969;
 }
 .playingDot {
   width: 16px;

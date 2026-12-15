@@ -13,6 +13,7 @@ import {
 import { getTimePanel } from '@/utils/helper';
 import { Track } from '@/app/sharedTypes/sharedTypes';
 import ProgressBar from '../ProgressBar/ProgressBar';
+import { useLikeTrack } from '@/hooks/useLikeTrack';
 
 export default function Bar() {
   const { currentTrack } = useAppSelector((state) => state.tracks);
@@ -24,6 +25,8 @@ export default function Bar() {
 function BarPlayer({ currentTrack }: { currentTrack: Track }) {
   const dispatch = useAppDispatch();
   const { isPlay, isShuffle } = useAppSelector((state) => state.tracks);
+  const { isLiked, isLoading, errorMsg, isAnimating, handleLike } =
+    useLikeTrack(currentTrack);
 
   const [isLoop, setIsLoop] = useState(false);
   const [volume, setVolume] = useState(0.5);
@@ -42,6 +45,7 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
       dispatch(setIsPlay(false));
     });
   }, [currentTrack._id, dispatch]);
+
   const onLoadStart = () => {
     setIsLoadedTrack(false);
     setCurrentTime(0);
@@ -199,23 +203,28 @@ function BarPlayer({ currentTrack }: { currentTrack: Track }) {
               </div>
 
               <div className={styles.trackPlay__likeDis}>
-                <div
-                  className={classNames(styles.trackPlay__like, styles.btnIcon)}
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  disabled={isLoading}
+                  className={classNames(
+                    styles.trackPlay__like,
+                    styles.btnIcon,
+                    {
+                      [styles.trackPlay__likeActive]: isLiked,
+                      [styles.trackPlay__likeAnimate]: isAnimating,
+                    },
+                  )}
+                  aria-label={isLiked ? 'Убрать лайк' : 'Поставить лайк'}
                 >
                   <svg className={styles.trackPlay__likeSvg}>
                     <use xlinkHref="/img/icon/sprite.svg#icon-like"></use>
                   </svg>
-                </div>
-                <div
-                  className={classNames(
-                    styles.trackPlay__dislike,
-                    styles.btnIcon,
-                  )}
-                >
-                  <svg className={styles.trackPlay__dislikeSvg}>
-                    <use xlinkHref="/img/icon/sprite.svg#icon-dislike"></use>
-                  </svg>
-                </div>
+                </button>
+
+                {errorMsg && (
+                  <div className={styles.trackPlay__likeError}>{errorMsg}</div>
+                )}
               </div>
             </div>
           </div>

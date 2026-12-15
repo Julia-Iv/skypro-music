@@ -8,6 +8,7 @@ type initialStateType = {
   playlist: Track[];
   shuffledPlayList: Track[];
   isShuffle: boolean;
+  favoriteTracks: Track[];
 };
 const initialState: initialStateType = {
   currentTrack: null,
@@ -15,8 +16,25 @@ const initialState: initialStateType = {
   playlist: [],
   shuffledPlayList: [],
   isShuffle: false,
+  favoriteTracks: [],
 };
+const updateTrackLikes = (
+  track: Track,
+  userId: number,
+  isLiked: boolean,
+): Track => {
+  const currentStared = track.stared_user || [];
+  const updatedStared = isLiked
+    ? currentStared.includes(userId)
+      ? currentStared
+      : [...currentStared, userId]
+    : currentStared.filter((id) => id !== userId);
 
+  return {
+    ...track,
+    stared_user: updatedStared,
+  };
+};
 const trackSlice = createSlice({
   name: 'tracks',
   initialState,
@@ -72,6 +90,44 @@ const trackSlice = createSlice({
 
       state.currentTrack = activePlaylist[curIndex - 1];
     },
+    // Загрузка избранных треков при старте/авторизации
+    setFavoriteTracks: (state, action: PayloadAction<Track[]>) => {
+      state.favoriteTracks = action.payload;
+    },
+    // Синхронное обновление лайка и счётчика во всех списках и в плеере
+    toggleTrackLike: (
+      state,
+      action: PayloadAction<{ track: Track; userId: number; isLiked: boolean }>,
+    ) => {
+      const { track, userId, isLiked } = action.payload;
+      const updatedTrack = updateTrackLikes(track, userId, isLiked);
+
+      //  Обновляем список favoriteTracks
+      if (isLiked) {
+        const exists = state.favoriteTracks.some((t) => t._id === track._id);
+        if (!exists) {
+          state.favoriteTracks.push(updatedTrack);
+        }
+      } else {
+        state.favoriteTracks = state.favoriteTracks.filter(
+          (t) => t._id !== track._id,
+        );
+      }
+      // Обновляем трек в основном плейлисте (чтобы обновился счётчик в списке)
+      state.playlist = state.playlist.map((t) =>
+        t._id === track._id ? updateTrackLikes(t, userId, isLiked) : t,
+      );
+
+      // Обновляем трек в перемешанном плейлисте
+      state.shuffledPlayList = state.shuffledPlayList.map((t) =>
+        t._id === track._id ? updateTrackLikes(t, userId, isLiked) : t,
+      );
+
+      // Обновляем currentTrack (чтобы обновился лайк и счётчик в прогресс-баре)
+      if (state.currentTrack?._id === track._id) {
+        state.currentTrack = updatedTrack;
+      }
+    },
   },
 });
 export const {
@@ -81,5 +137,7 @@ export const {
   toggleShuffle,
   setNextTrack,
   setPrevTrack,
+  setFavoriteTracks,
+  toggleTrackLike,
 } = trackSlice.actions;
 export const trackSliceReducer = trackSlice.reducer;
