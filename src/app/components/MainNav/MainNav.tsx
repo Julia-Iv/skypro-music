@@ -1,16 +1,37 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './mainnav.module.css';
+import { usePathname, useRouter } from 'next/navigation';
 
 export default function MainNav() {
+  const router = useRouter();
+  const pathname = usePathname();
+
   const [isOpen, setIsOpen] = useState(false);
+  const [isAuth, setIsAuth] = useState(false);
+
+  useEffect(() => {
+    const user = localStorage.getItem('user');
+    const access = localStorage.getItem('access');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsAuth(Boolean(user || access));
+  }, [pathname]);
 
   const toggleMenu = () => {
     setIsOpen((prev) => !prev);
   };
+
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('access');
+    localStorage.removeItem('refresh');
+    setIsAuth(false);
+    router.push('/auth/signin');
+  };
+
   return (
     <nav className={styles.main__nav}>
       <div className={styles.nav__logo}>
@@ -33,20 +54,30 @@ export default function MainNav() {
         <div className={styles.nav__menu}>
           <ul className={styles.menu__list}>
             <li className={styles.menu__item}>
-              {/*TODO: a -> Link*/}
               <Link href="/music/main" className={styles.menu__link}>
                 Главное
               </Link>
             </li>
             <li className={styles.menu__item}>
-              <Link href="#" className={styles.menu__link}>
+              <Link href="/music/my" className={styles.menu__link}>
                 Мой плейлист
               </Link>
             </li>
+
             <li className={styles.menu__item}>
-              <Link href="/auth/signin" className={styles.menu__link}>
-                Войти
-              </Link>
+              {isAuth ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={styles.menu__btn}
+                >
+                  Выйти
+                </button>
+              ) : (
+                <Link href="/auth/signin" className={styles.menu__link}>
+                  Войти
+                </Link>
+              )}
             </li>
           </ul>
         </div>

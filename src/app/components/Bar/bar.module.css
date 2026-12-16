@@ -223,7 +223,7 @@
 .trackPlay__dislike {
   margin-left: 28.5px;
 }
-trackPlay__likeActive .trackPlay__likeSvg,
+.trackPlay__likeActive .trackPlay__likeSvg,
 .trackPlay__likeActive:hover .trackPlay__likeSvg {
   fill: #b672ff;
   stroke: #b672ff;

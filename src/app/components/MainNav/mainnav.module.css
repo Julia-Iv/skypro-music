@@ -50,6 +50,21 @@
 .menu__link:hover {
   color: #d6b6ff;
 }
+.menu__btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.menu__btn:hover {
+  color: #d6b6ff;
+}
 
 .nav__burger {
   width: 20px;

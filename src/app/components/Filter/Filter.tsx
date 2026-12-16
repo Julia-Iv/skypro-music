@@ -58,7 +58,8 @@ export default function Filter({
       <div className={styles.filter__wrapper}>
         <div
           className={classNames(styles.filter__button, {
-            [styles.active]: activeFilter === 'author',
+            [styles.active]:
+              activeFilter === 'author' || selectedAuthors.length > 0,
           })}
           onClick={() => handleFilterClick('author')}
         >
@@ -139,7 +140,9 @@ export default function Filter({
                 <li
                   key={genre}
                   onClick={() => onSelectGenre(genre)}
-                  className={styles.filter__item}
+                  className={classNames(styles.filter__item, {
+                    [styles.selected]: selectedGenres.includes(genre),
+                  })}
                 >
                   {genre}
                 </li>

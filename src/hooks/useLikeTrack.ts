@@ -65,9 +65,9 @@ export const useLikeTrack = (track: Track | null) => {
 
     try {
       if (isLiked) {
-        await removeLike(track._id, accessToken);
+        await removeLike(track._id);
       } else {
-        await addLike(track._id, accessToken);
+        await addLike(track._id);
       }
 
       dispatch(

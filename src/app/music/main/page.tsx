@@ -22,9 +22,9 @@ export default function Home() {
               error.response.data.message || 'Ошибка при загрузке треков',
             );
           } else if (error.request) {
-            setError(' Что-то с интернетом');
+            setError('Что-то с интернетом');
           } else {
-            setError('Неизвестная ошиибка');
+            setError('Неизвестная ошибка');
           }
         }
       })
