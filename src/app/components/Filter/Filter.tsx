@@ -2,11 +2,11 @@
 import { useState, useRef, useEffect } from 'react';
 import classNames from 'classnames';
 import styles from './filter.module.css';
-import { Track } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes } from '@/app/sharedTypes/sharedTypes';
 import { getUniqueValueByKey } from '@/utils/helper';
 
 interface FilterProps {
-  tracks: Track[];
+  tracks: TrackTypes[];
   selectedAuthors: string[];
   onSelectAuthor: (author: string) => void;
   selectedGenres: string[];

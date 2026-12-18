@@ -1,4 +1,4 @@
-export interface Track {
+export interface TrackTypes {
   _id: number;
   name: string;
   author: string;
@@ -11,7 +11,7 @@ export interface Track {
   stared_user: number[];
 }
 
-export const data: Track[] = [
+export const data: TrackTypes[] = [
   {
     _id: 8,
     name: 'Chase',

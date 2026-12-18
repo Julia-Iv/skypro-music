@@ -6,7 +6,8 @@ import classNames from 'classnames';
 import Search from '../Search/Search';
 import Filter from '../Filter/Filter';
 import Track from '../Track/Track';
-import { Track as TrackType } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes as TrackType } from '@/app/sharedTypes/sharedTypes';
+import { useAppSelector } from '@/store/store';
 
 interface CenterBlockProps {
   title?: string;
@@ -24,6 +25,7 @@ export default function CenterBlock({
   const [selectedAuthors, setSelectedAuthors] = useState<string[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [sortOrder, setSortOrder] = useState<string>('По умолчанию');
+  const searchQuery = useAppSelector((state) => state.tracks.searchQuery);
 
   const handleSelectAuthor = (author: string) => {
     setSelectedAuthors((prev) =>
@@ -42,6 +44,14 @@ export default function CenterBlock({
   };
   const filteredTracks = useMemo(() => {
     let result = [...tracks];
+    const query = searchQuery.trim().toLowerCase();
+    if (query) {
+      result = result.filter(
+        (track) =>
+          track.name.toLowerCase().includes(query) ||
+          track.author.toLowerCase().includes(query),
+      );
+    }
 
     if (selectedAuthors.length > 0) {
       result = result.filter((track) => selectedAuthors.includes(track.author));
@@ -68,7 +78,7 @@ export default function CenterBlock({
     }
 
     return result;
-  }, [tracks, selectedAuthors, selectedGenres, sortOrder]);
+  }, [tracks, searchQuery, selectedAuthors, selectedGenres, sortOrder]);
 
   return (
     <div className={styles.centerblock}>
