@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import classNames from 'classnames';
 import styles from './track.module.css';
-import { Track as TrackType } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes as TrackType } from '@/app/sharedTypes/sharedTypes';
 import { formatTime } from '@/utils/helper';
 import { useAppDispatch, useAppSelector } from '@/store/store';
 import {

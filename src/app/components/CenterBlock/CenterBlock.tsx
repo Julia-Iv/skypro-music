@@ -6,7 +6,7 @@ import classNames from 'classnames';
 import Search from '../Search/Search';
 import Filter from '../Filter/Filter';
 import Track from '../Track/Track';
-import { Track as TrackType } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes as TrackType } from '@/app/sharedTypes/sharedTypes';
 import { useAppSelector } from '@/store/store';
 
 interface CenterBlockProps {

@@ -1,14 +1,14 @@
 'use client';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Track } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes } from '@/app/sharedTypes/sharedTypes';
 
 type initialStateType = {
-  currentTrack: null | Track;
+  currentTrack: null | TrackTypes;
   isPlay: boolean;
-  playlist: Track[];
-  shuffledPlayList: Track[];
+  playlist: TrackTypes[];
+  shuffledPlayList: TrackTypes[];
   isShuffle: boolean;
-  favoriteTracks: Track[];
+  favoriteTracks: TrackTypes[];
   searchQuery: string;
 };
 const initialState: initialStateType = {
@@ -21,10 +21,10 @@ const initialState: initialStateType = {
   searchQuery: '',
 };
 const updateTrackLikes = (
-  track: Track,
+  track: TrackTypes,
   userId: number,
   isLiked: boolean,
-): Track => {
+): TrackTypes => {
   const currentStared = track.stared_user || [];
   const updatedStared = isLiked
     ? currentStared.includes(userId)
@@ -41,11 +41,11 @@ const trackSlice = createSlice({
   name: 'tracks',
   initialState,
   reducers: {
-    setCurrentTrack: (state, action: PayloadAction<Track>) => {
+    setCurrentTrack: (state, action: PayloadAction<TrackTypes>) => {
       state.currentTrack = action.payload;
       state.isPlay = true;
     },
-    setCurrentPlaylist: (state, action: PayloadAction<Track[]>) => {
+    setCurrentPlaylist: (state, action: PayloadAction<TrackTypes[]>) => {
       state.playlist = action.payload;
       state.shuffledPlayList = [...action.payload].sort(
         () => Math.random() - 0.5,
@@ -93,13 +93,17 @@ const trackSlice = createSlice({
       state.currentTrack = activePlaylist[curIndex - 1];
     },
     // Загрузка избранных треков при старте/авторизации
-    setFavoriteTracks: (state, action: PayloadAction<Track[]>) => {
+    setFavoriteTracks: (state, action: PayloadAction<TrackTypes[]>) => {
       state.favoriteTracks = action.payload;
     },
     // Синхронное обновление лайка и счётчика во всех списках и в плеере
     toggleTrackLike: (
       state,
-      action: PayloadAction<{ track: Track; userId: number; isLiked: boolean }>,
+      action: PayloadAction<{
+        track: TrackTypes;
+        userId: number;
+        isLiked: boolean;
+      }>,
     ) => {
       const { track, userId, isLiked } = action.payload;
       const updatedTrack = updateTrackLikes(track, userId, isLiked);
