@@ -9,6 +9,7 @@ type initialStateType = {
   shuffledPlayList: Track[];
   isShuffle: boolean;
   favoriteTracks: Track[];
+  searchQuery: string;
 };
 const initialState: initialStateType = {
   currentTrack: null,
@@ -17,6 +18,7 @@ const initialState: initialStateType = {
   shuffledPlayList: [],
   isShuffle: false,
   favoriteTracks: [],
+  searchQuery: '',
 };
 const updateTrackLikes = (
   track: Track,
@@ -128,6 +130,9 @@ const trackSlice = createSlice({
         state.currentTrack = updatedTrack;
       }
     },
+    setSearchQuery: (state, action: PayloadAction<string>) => {
+      state.searchQuery = action.payload;
+    },
   },
 });
 export const {
@@ -139,5 +144,6 @@ export const {
   setPrevTrack,
   setFavoriteTracks,
   toggleTrackLike,
+  setSearchQuery,
 } = trackSlice.actions;
 export const trackSliceReducer = trackSlice.reducer;
