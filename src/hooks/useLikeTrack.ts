@@ -4,9 +4,9 @@ import { AxiosError } from 'axios';
 import { useAppDispatch, useAppSelector } from '@/store/store';
 import { toggleTrackLike } from '@/store/features/trackSlice';
 import { addLike, removeLike } from '@/app/services/tracks/tracksApi';
-import { Track } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes } from '@/app/sharedTypes/sharedTypes';
 
-export const useLikeTrack = (track: Track | null) => {
+export const useLikeTrack = (track: TrackTypes | null) => {
   const dispatch = useAppDispatch();
   const favoriteTracks = useAppSelector((state) => state.tracks.favoriteTracks);
 

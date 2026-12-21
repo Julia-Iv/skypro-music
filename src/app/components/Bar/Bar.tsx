@@ -11,7 +11,7 @@ import {
   toggleShuffle,
 } from '@/store/features/trackSlice';
 import { getTimePanel } from '@/utils/helper';
-import { Track } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes } from '@/app/sharedTypes/sharedTypes';
 import ProgressBar from '../ProgressBar/ProgressBar';
 import { useLikeTrack } from '@/hooks/useLikeTrack';
 
@@ -22,7 +22,7 @@ export default function Bar() {
 
   return <BarPlayer currentTrack={currentTrack} />;
 }
-function BarPlayer({ currentTrack }: { currentTrack: Track }) {
+function BarPlayer({ currentTrack }: { currentTrack: TrackTypes }) {
   const dispatch = useAppDispatch();
   const { isPlay, isShuffle } = useAppSelector((state) => state.tracks);
   const { isLiked, isLoading, errorMsg, isAnimating, handleLike } =

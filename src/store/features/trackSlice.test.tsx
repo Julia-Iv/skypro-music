@@ -5,8 +5,10 @@ import {
   setCurrentPlaylist,
   setNextTrack,
   setPrevTrack,
+  setFavoriteTracks,
   toggleTrackLike,
   setSearchQuery,
+  toggleShuffle,
 } from './trackSlice';
 import { TrackTypes } from '@/app/sharedTypes/sharedTypes';
 
@@ -61,6 +63,21 @@ describe('trackSliceReducer', () => {
     expect(state.shuffledPlayList).toHaveLength(mockTracks.length);
   });
 
+  it('toggleShuffle включает и выключает режим перемешивания', () => {
+    let state = trackSliceReducer(undefined, setCurrentPlaylist(mockTracks));
+    expect(state.isShuffle).toBe(false);
+
+    // Включаем перемешивание (строки 58–61)
+    state = trackSliceReducer(state, toggleShuffle());
+    expect(state.isShuffle).toBe(true);
+    expect(state.shuffledPlayList).toHaveLength(mockTracks.length);
+    expect(state.shuffledPlayList.map((t) => t._id).sort()).toEqual([1, 2]);
+
+    // Выключаем перемешивание
+    state = trackSliceReducer(state, toggleShuffle());
+    expect(state.isShuffle).toBe(false);
+  });
+
   it('setNextTrack переключает на следующий трек и останавливает плеер в конце списка', () => {
     let state = trackSliceReducer(undefined, setCurrentPlaylist(mockTracks));
     state = trackSliceReducer(state, setCurrentTrack(mockTracks[0]));
@@ -81,7 +98,11 @@ describe('trackSliceReducer', () => {
     state = trackSliceReducer(state, setPrevTrack());
     expect(state.currentTrack?._id).toBe(1);
   });
-
+  it('setFavoriteTracks устанавливает список избранных треков', () => {
+    const state = trackSliceReducer(undefined, setFavoriteTracks(mockTracks));
+    expect(state.favoriteTracks).toEqual(mockTracks);
+    expect(state.favoriteTracks).toHaveLength(2);
+  });
   it('toggleTrackLike добавляет и удаляет лайк во всех списках', () => {
     let state = trackSliceReducer(undefined, setCurrentPlaylist(mockTracks));
     state = trackSliceReducer(state, setCurrentTrack(mockTracks[0]));
@@ -95,10 +116,19 @@ describe('trackSliceReducer', () => {
     expect(state.currentTrack?.stared_user).toContain(10);
     expect(state.playlist[0].stared_user).toContain(10);
 
+    // Повторно ставим лайк, когда он уже есть в списке
+    const likedTrack = state.favoriteTracks[0];
+    state = trackSliceReducer(
+      state,
+      toggleTrackLike({ track: likedTrack, userId: 10, isLiked: true }),
+    );
+    expect(state.favoriteTracks).toHaveLength(1);
+    expect(state.favoriteTracks[0].stared_user).toEqual([10]);
+
     // Снимаем лайк
     state = trackSliceReducer(
       state,
-      toggleTrackLike({ track: mockTracks[0], userId: 10, isLiked: false }),
+      toggleTrackLike({ track: likedTrack, userId: 10, isLiked: false }),
     );
 
     expect(state.favoriteTracks).toHaveLength(0);

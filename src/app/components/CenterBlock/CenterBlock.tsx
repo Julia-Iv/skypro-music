@@ -8,6 +8,7 @@ import Filter from '../Filter/Filter';
 import Track from '../Track/Track';
 import { TrackTypes as TrackType } from '@/app/sharedTypes/sharedTypes';
 import { useAppSelector } from '@/store/store';
+import { filterAndSortTracks } from '@/utils/helper';
 
 interface CenterBlockProps {
   title?: string;
@@ -42,43 +43,17 @@ export default function CenterBlock({
         : [...prev, genre],
     );
   };
-  const filteredTracks = useMemo(() => {
-    let result = [...tracks];
-    const query = searchQuery.trim().toLowerCase();
-    if (query) {
-      result = result.filter(
-        (track) =>
-          track.name.toLowerCase().includes(query) ||
-          track.author.toLowerCase().includes(query),
-      );
-    }
-
-    if (selectedAuthors.length > 0) {
-      result = result.filter((track) => selectedAuthors.includes(track.author));
-    }
-
-    if (selectedGenres.length > 0) {
-      result = result.filter((track) =>
-        track.genre.some((g) => selectedGenres.includes(g)),
-      );
-    }
-
-    if (sortOrder === 'Сначала новые') {
-      result.sort(
-        (a, b) =>
-          new Date(b.release_date).getTime() -
-          new Date(a.release_date).getTime(),
-      );
-    } else if (sortOrder === 'Сначала старые') {
-      result.sort(
-        (a, b) =>
-          new Date(a.release_date).getTime() -
-          new Date(b.release_date).getTime(),
-      );
-    }
-
-    return result;
-  }, [tracks, searchQuery, selectedAuthors, selectedGenres, sortOrder]);
+  const filteredTracks = useMemo(
+    () =>
+      filterAndSortTracks(
+        tracks,
+        searchQuery,
+        selectedAuthors,
+        selectedGenres,
+        sortOrder,
+      ),
+    [tracks, searchQuery, selectedAuthors, selectedGenres, sortOrder],
+  );
 
   return (
     <div className={styles.centerblock}>
@@ -117,9 +92,13 @@ export default function CenterBlock({
             <div style={{ color: '#fff', padding: '20px 0' }}>
               Загрузка треков...
             </div>
+          ) : filteredTracks.length === 0 ? (
+            <div style={{ color: '#696969', padding: '20px 0' }}>
+              Нет подходящих треков
+            </div>
           ) : (
             filteredTracks.map((track) => (
-              <Track key={track._id} track={track} playlist={tracks} />
+              <Track key={track._id} track={track} playlist={filteredTracks} />
             ))
           )}
         </div>

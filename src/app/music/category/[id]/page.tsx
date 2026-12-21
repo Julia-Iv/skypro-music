@@ -5,7 +5,7 @@ import { AxiosError } from 'axios';
 
 import CenterBlock from '@/app/components/CenterBlock/CenterBlock';
 import { getSelectionById, getTracks } from '@/app/services/tracks/tracksApi';
-import { Track } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes } from '@/app/sharedTypes/sharedTypes';
 
 const CATEGORY_TITLES: Record<string, string> = {
   '2': 'Плейлист дня',
@@ -17,7 +17,7 @@ export default function CategoryPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
 
-  const [tracks, setTracks] = useState<Track[]>([]);
+  const [tracks, setTracks] = useState<TrackTypes[]>([]);
   const [title, setTitle] = useState<string>(
     CATEGORY_TITLES[id] || 'Подборка треков',
   );
@@ -42,7 +42,7 @@ export default function CategoryPage() {
           const itemIds = selection.items as number[];
           setTracks(allTracks.filter((track) => itemIds.includes(track._id)));
         } else {
-          setTracks(selection.items as Track[]);
+          setTracks(selection.items as TrackTypes[]);
         }
       } catch (err) {
         if (err instanceof AxiosError) {

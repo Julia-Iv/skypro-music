@@ -1,12 +1,12 @@
 'use client';
 import CenterBlock from '@/app/components/CenterBlock/CenterBlock';
 import { getTracks } from '@/app/services/tracks/tracksApi';
-import { Track } from '@/app/sharedTypes/sharedTypes';
+import { TrackTypes } from '@/app/sharedTypes/sharedTypes';
 import { AxiosError } from 'axios';
 import { useEffect, useState } from 'react';
 
 export default function Home() {
-  const [tracks, setTracks] = useState<Track[]>([]);
+  const [tracks, setTracks] = useState<TrackTypes[]>([]);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
